@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Montanez Transportes Rodoviários</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{
   --bg:#f5f1ea;
@@ -248,8 +250,8 @@ section{padding:38px 0}
   display:grid;
   place-items:center;
   border-radius:18px;
-  background:transparent;
-  border:none;
+  background:rgba(31,79,122,.08);
+  border:1px solid rgba(35,49,71,.10);
   overflow:hidden;
   flex-shrink:0;
 }
@@ -301,6 +303,22 @@ section{padding:38px 0}
   flex-direction:column;
   background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.62));
 }
+.brazil-map-wrap{
+  padding:0 16px 20px;
+}
+.map-legend-pills{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;
+}
+.map-pill{
+  padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(196,138,44,.15);border:1.5px solid rgba(196,138,44,.35);color:var(--accent);
+}
+#brazil-map path{transition:filter .2s;}
+#brazil-map .br-norte:hover,
+#brazil-map .br-nordeste:hover,
+#brazil-map .br-mg:hover,
+#brazil-map .br-sp:hover{filter:brightness(1.15);cursor:default;}
 .route-map-top{
   padding:24px 24px 10px;
 }
@@ -313,27 +331,67 @@ section{padding:38px 0}
 .route-map-body{
   padding:6px 24px 24px;
 }
-.route-coverage{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
+.route-map-body #map-brazil{
+  height:clamp(280px,55vw,480px) !important;
+  width:100%;
 }
-.route-coverage-card{
-  padding:18px;
-  border-radius:18px;
-  background:rgba(255,255,255,.78);
-  border:1px solid var(--border);
+.route-timeline{
+  position:relative;
+  min-height:300px;
+  border-radius:26px;
+  background:linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.46));
+  border:1px solid rgba(35,49,71,.08);
+  overflow:hidden;
 }
-.route-coverage-card strong{
+.route-timeline::before{
+  content:"";
+  position:absolute;
+  left:12%;
+  right:12%;
+  top:50%;
+  height:8px;
+  transform:translateY(-50%);
+  border-radius:999px;
+  background:linear-gradient(90deg, #1f4f7a 0%, #2f8b57 34%, #b08b39 68%, #d1a238 100%);
+  opacity:.95;
+}
+.route-stop{
+  position:absolute;
+  width:16px;height:16px;border-radius:50%;
+  background:#fff;
+  border:5px solid #2f8b57;
+  box-shadow:0 8px 16px rgba(0,0,0,.10);
+}
+.route-stop.yellow{border-color:#d1a238}
+.route-stop.blue{border-color:#1f4f7a}
+.route-stop.green{border-color:#5a7d3e}
+.route-label{
+  position:absolute;
+  max-width:150px;
+  color:var(--text);
+  font-size:16px;
+  line-height:1.35;
+}
+.route-label small{
   display:block;
-  margin-bottom:6px;
-  font-family:'Barlow Condensed',sans-serif;
-  font-size:24px;
-  text-transform:uppercase;
-}
-.route-coverage-card span{
   color:var(--muted);
-  line-height:1.6;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.route-label.origin{left:7%;top:72%}
+.route-label.sp{left:27%;top:32%}
+.route-label.mg{left:46%;top:20%}
+.route-label.north{left:66%;top:12%}
+.route-label.ne{left:82%;top:34%}
+.route-stop.origin{left:10%;top:58%}
+.route-stop.sp{left:29%;top:36%}
+.route-stop.mg{left:49%;top:28%}
+.route-stop.north{left:69%;top:20%}
+.route-stop.ne{left:86%;top:36%}
+@media(max-width:980px){
+  .route-label{font-size:14px;max-width:120px}
 }
 @keyframes logoFloat{
   0%,100%{transform:translateY(0)}
@@ -402,7 +460,6 @@ section{padding:38px 0}
   justify-content:flex-start;
   align-self:flex-start;
 }
-.contact-actions .btn{white-space:nowrap}
 footer{
   padding:30px 0 42px;color:var(--muted);font-size:13px;
 }
@@ -416,10 +473,10 @@ footer .wrap{
 @media(max-width:980px){
   .hero-grid,.fleet,.grid-3,.clients-grid{grid-template-columns:1fr}
   .clients-grid{max-width:none}
+  .contact-cards{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
   .section-head{flex-direction:column;align-items:flex-start}
-  .route-coverage{grid-template-columns:1fr}
-  .contact-cards{grid-template-columns:1fr}
+  .route-map-body{padding:6px 16px 20px}
 }
 @media(max-width:640px){
   .nav-inner{height:auto;padding:16px 0;flex-direction:column;align-items:flex-start}
@@ -429,12 +486,12 @@ footer .wrap{
   .fleet-list{grid-template-columns:1fr}
   h1{font-size:58px}
   .hero-actions{flex-direction:column;align-items:flex-start}
-  .hero-actions .btn,
-  .contact-actions .btn{
-    width:100%;
-    justify-content:center;
-  }
+  .hero-actions .btn{width:100%}
   .contact-actions{flex-direction:column;width:100%}
+  .contact-actions .btn{width:100%}
+  .route-map-top{padding:20px 16px 8px}
+  .route-map-body{padding:4px 12px 16px}
+  .route-map-body #map-brazil{height:320px !important}
 }
 </style>
 </head>
@@ -537,23 +594,16 @@ footer .wrap{
           <p>A Montanez atua em Mococa/SP, São Paulo, Minas Gerais, Norte e Nordeste do Brasil.</p>
         </div>
         <div class="route-map-body">
-          <div class="route-coverage">
-            <div class="route-coverage-card">
-              <strong>Mococa/SP</strong>
-              <span>Base operacional e origem das cargas.</span>
-            </div>
-            <div class="route-coverage-card">
-              <strong>São Paulo</strong>
-              <span>Atendimento em toda a região paulista.</span>
-            </div>
-            <div class="route-coverage-card">
-              <strong>Minas Gerais</strong>
-              <span>Rotas para clientes e distribuição regional.</span>
-            </div>
-            <div class="route-coverage-card">
-              <strong>Norte e Nordeste</strong>
-              <span>Operação ampliada para longas distâncias.</span>
-            </div>
+          <div id="map-brazil" style="height:480px;border-radius:18px;overflow:hidden;"></div>
+          <div class="map-legend-pills" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center;">
+            <span class="map-pill">São Paulo</span>
+            <span class="map-pill">Minas Gerais</span>
+            <span class="map-pill">Espírito Santo</span>
+            <span class="map-pill">Norte</span>
+            <span class="map-pill">Nordeste</span>
+            <span class="map-pill">Mato Grosso</span>
+            <span class="map-pill">Mato Grosso do Sul</span>
+            <span class="map-pill">Goiás</span>
           </div>
         </div>
       </div>
@@ -669,14 +719,151 @@ footer .wrap{
   <footer>
     <div class="wrap">
       <span>© 2025 Montanez Transportes Rodoviários — Mococa/SP</span>
+      <a class="btn btn-outline" href="#top" style="font-size:12px;padding:10px 18px;white-space:nowrap;">↑ Voltar ao topo</a>
     </div>
   </footer>
-  <div class="wrap" style="display:flex;justify-content:flex-end;padding:0 0 40px;">
-    <a class="btn btn-outline" href="#top" style="font-size:12px;padding:10px 18px;white-space:nowrap;">↑ Voltar ao topo</a>
-  </div>
 </main>
+<script>
+// Siglas dos estados ativos (mais confiável que nomes com acento)
+const SIGLAS_ATIVAS = [
+  // Norte
+  'AM','PA','RO','RR','AC','AP','TO',
+  // Nordeste
+  'MA','PI','CE','RN','PB','PE','AL','SE','BA',
+  // Sudeste
+  'MG','SP','ES',
+  // Centro-Oeste
+  'MT','MS','GO'
+];
+
+// Mapeamento de possíveis campos de nome para sigla
+function getSigla(props) {
+  // tenta campos comuns em diferentes GeoJSONs do Brasil
+  return props.sigla || props.UF || props.CD_GEOCUF || props.abbrev ||
+         props.postal || (props.id && props.id.length === 2 ? props.id : null);
+}
+
+function getNome(props) {
+  return props.name || props.nome || props.NM_ESTADO || props.NOME || '';
+}
+
+// Normaliza texto removendo acentos para comparação
+function norm(s) {
+  return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+
+const NOMES_ATIVOS_NORM = [
+  'amazonas','para','roraima','rondonia','acre','amapa','tocantins',
+  'maranhao','piaui','ceara','rio grande do norte','paraiba','pernambuco','alagoas','sergipe','bahia',
+  'minas gerais','sao paulo','espirito santo',
+  'mato grosso','mato grosso do sul','goias'
+];
+
+function isAtivo(props) {
+  const sigla = getSigla(props);
+  if (sigla && SIGLAS_ATIVAS.includes(sigla.toUpperCase())) return true;
+  const nome = norm(getNome(props));
+  return NOMES_ATIVOS_NORM.some(n => nome === n || nome.includes(n));
+}
+
+function estilo(feature) {
+  const ativo = isAtivo(feature.properties);
+  return {
+    fillColor:   ativo ? '#c48a2c' : '#ccc3b8',
+    fillOpacity: ativo ? 0.82 : 0.50,
+    color:       '#ffffff',
+    weight:      1.5,
+  };
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  const map = L.map('map-brazil', {
+    zoomControl: true,
+    scrollWheelZoom: false,
+    dragging: true,
+    attributionControl: false,
+  }).setView([-14, -52], 4);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd', maxZoom: 8,
+  }).addTo(map);
+
+  // Fonte 1: GeoJSON com siglas (mais confiável)
+  const URLS = [
+    'https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson',
+    'https://raw.githubusercontent.com/luizpedone/municipal-brazilian-geodata/master/data/Brasil.json',
+  ];
+
+  function carregarGeoJSON(urls, idx) {
+    if (idx >= urls.length) {
+      document.getElementById('map-brazil').innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#667488;font-size:15px;padding:20px;text-align:center;">Mapa disponível com conexão à internet.</div>';
+      return;
+    }
+    fetch(urls[idx])
+      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(data => {
+        // debug: loga as propriedades do primeiro feature no console
+        if (data.features && data.features[0]) {
+          console.log('GeoJSON props exemplo:', data.features[0].properties);
+        }
+        L.geoJSON(data, {
+          style: estilo,
+          onEachFeature: function(feature, layer) {
+            const nome = getNome(feature.properties) || getSigla(feature.properties) || '';
+            if (nome) layer.bindTooltip(nome, { sticky: true, className: 'map-tooltip' });
+            layer.on('mouseover', function() {
+              if (isAtivo(feature.properties))
+                layer.setStyle({ fillOpacity: 1, fillColor: '#d4993a' });
+            });
+            layer.on('mouseout', function() { layer.setStyle(estilo(feature)); });
+          }
+        }).addTo(map);
+      })
+      .catch(() => carregarGeoJSON(urls, idx + 1));
+  }
+
+  carregarGeoJSON(URLS, 0);
+
+  // Marcador Mococa/SP
+  const icone = L.divIcon({
+    className: '',
+    html: '<div style="background:#c48a2c;width:14px;height:14px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);"></div>',
+    iconSize: [14,14], iconAnchor: [7,7],
+  });
+  L.marker([-21.47, -47.0], { icon: icone })
+    .addTo(map)
+    .bindPopup('<strong style="font-family:Barlow Condensed,sans-serif;font-size:16px;">📍 Mococa/SP</strong><br><span style="color:#667488;font-size:13px;">Origem das operações</span>', { maxWidth: 180 });
+});
+</script>
+<style>
+.map-tooltip {
+  background: rgba(255,253,248,0.95);
+  border: 1px solid rgba(35,49,71,.12);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #172334;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+.map-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: rgba(196,138,44,.15);
+  border: 1.5px solid rgba(196,138,44,.4);
+  color: #c48a2c;
+}
+</style>
 </body>
 </html>
+
+
 
 
 
