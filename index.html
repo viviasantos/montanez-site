@@ -1,0 +1,857 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Montanez Transportes Rodoviários</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --bg:#f5f1ea;
+  --bg2:#ebe3d7;
+  --surface:#fffdf8;
+  --surface2:#f6f0e6;
+  --border:rgba(35,49,71,.10);
+  --text:#172334;
+  --muted:#667488;
+  --accent:#c48a2c;
+  --accent2:#1f4f7a;
+  --success:#67d38d;
+  --shadow:0 28px 60px rgba(32,40,50,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(196,138,44,.16), transparent 28%),
+    radial-gradient(circle at top right, rgba(31,79,122,.12), transparent 24%),
+    linear-gradient(180deg, #f8f4ee 0%, #f3ece2 40%, #eee5d8 100%);
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+nav .wrap{max-width:none;width:100%;padding:0 10px}
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(245,241,234,.84);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{
+  display:flex;align-items:center;gap:12px;font-family:'Barlow Condensed',sans-serif;
+  font-size:28px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+}
+.brand-mark{
+  width:110px;height:56px;border-radius:12px;
+  background:transparent;
+  display:grid;place-items:center;
+  box-shadow:none;
+  overflow:visible;
+}
+.brand-mark img{width:110px;height:56px;object-fit:contain;display:block}
+.brand-name{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text);
+}
+.nav-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.nav-links a{
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);
+}
+.nav-links a:hover{color:var(--text)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 22px;border-radius:999px;border:1px solid transparent;
+  font-weight:700;letter-spacing:.02em;transition:transform .2s,background .2s,border-color .2s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#ffbd4f);color:#111}
+.btn-outline{border-color:rgba(31,79,122,.18);background:rgba(255,255,255,.56)}
+.btn-icon{
+  width:18px;height:18px;flex:none;
+  stroke:currentColor;fill:none;stroke-width:2;
+}
+.btn-label{display:inline-block;line-height:1}
+.hero{
+  position:relative;overflow:hidden;
+  padding:72px 0 36px;
+}
+.hero::before{
+  content:"";
+  position:absolute;inset:0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(180deg, rgba(0,0,0,.8), transparent 95%);
+  pointer-events:none;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;
+  position:relative;z-index:1;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(31,79,122,.08);
+  border:1px solid rgba(31,79,122,.16);
+  color:var(--accent2);
+  padding:8px 14px;border-radius:999px;
+  font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 6px rgba(103,211,141,.12)}
+h1{
+  margin:18px 0 16px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(52px,8vw,92px);
+  line-height:.9;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+}
+h1 span{color:var(--accent)}
+.hero p{
+  margin:0 0 28px;
+  max-width:650px;
+  color:var(--muted);
+  font-size:17px;line-height:1.8;
+}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px}
+.hero-badges{display:flex;gap:12px;flex-wrap:wrap}
+.badge{
+  padding:10px 14px;border-radius:14px;
+  background:rgba(255,255,255,.76);border:1px solid var(--border);
+  color:var(--text);font-size:13px;font-weight:600;
+}
+.visual{
+  background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.66));
+  border:1px solid var(--border);
+  border-radius:28px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  position:relative;
+  min-height:540px;
+}
+.visual-top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.72);
+}
+.visual-chip{
+  font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent2);
+}
+.road{
+  position:relative;
+  padding:0;
+  min-height:468px;
+}
+.road img{
+  width:100%;
+  height:468px;
+  object-fit:cover;
+  display:block;
+  filter:saturate(1.02) contrast(1.03);
+}
+.visual-overlay{
+  position:absolute;
+  left:18px;right:18px;bottom:18px;
+  background:rgba(255,255,255,.84);
+  border:1px solid rgba(35,49,71,.08);
+  border-radius:22px;
+  padding:16px 18px;
+  backdrop-filter:blur(10px);
+  text-align:center;
+}
+.visual-overlay strong{
+  display:block;
+  font-family:'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  font-size:26px;
+  letter-spacing:.04em;
+  margin-bottom:0;
+}
+.visual-overlay span{
+  color:var(--muted);
+  line-height:1.6;
+  font-size:14px;
+  display:none;
+}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  margin-top:24px;
+}
+.stat{
+  padding:18px;border-radius:18px;
+  background:rgba(255,255,255,.78);border:1px solid var(--border);
+}
+.stat-num{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:34px;line-height:1;color:var(--accent);
+}
+.stat-label{
+  margin-top:8px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em
+}
+section{padding:38px 0}
+.section-head{
+  display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px
+}
+.section-head h2{
+  margin:0;font-family:'Barlow Condensed',sans-serif;font-size:42px;line-height:1;text-transform:uppercase
+}
+.section-head p{margin:0;max-width:620px;color:var(--muted);line-height:1.7}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.clients-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(260px,1fr));
+  gap:18px;
+  justify-content:center;
+  align-items:start;
+  max-width:640px;
+  margin:0 auto;
+}
+.card{
+  background:linear-gradient(180deg,var(--surface),var(--surface2));
+  border:1px solid var(--border);border-radius:22px;padding:22px;
+  box-shadow:0 18px 36px rgba(0,0,0,.08);
+}
+.card h3{
+  margin:0 0 10px;font-family:'Barlow Condensed',sans-serif;font-size:30px;text-transform:uppercase;letter-spacing:.03em
+}
+.card p{margin:0;color:var(--muted);line-height:1.75}
+.client-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:12px;
+  background:linear-gradient(180deg,var(--surface),var(--surface2));
+  border:1px solid var(--border);
+  box-shadow:0 18px 36px rgba(0,0,0,.08);
+  padding:24px 18px 22px;
+  transition:transform .25s ease;
+  width:100%;
+  max-width:280px;
+}
+.client-card:hover{transform:translateY(-4px)}
+.client-logo{
+  width:78px;
+  min-width:78px;
+  height:78px;
+  display:grid;
+  place-items:center;
+  border-radius:18px;
+  background:transparent;
+  border:none;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.client-logo img{
+  display:block;
+  width:64px;
+  height:64px;
+  object-fit:contain;
+  animation:none;
+}
+.client-card h3{
+  margin:2px 0 0;
+  font-size:26px;
+}
+.client-subtitle{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+}
+.icon{
+  width:54px;height:54px;border-radius:18px;margin-bottom:16px;
+  background:rgba(196,138,44,.12);border:1px solid rgba(196,138,44,.18);
+  display:grid;place-items:center;color:var(--accent);
+}
+.icon svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8}
+.fleet{
+  display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch;
+}
+.fleet-panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.62));
+  border:1px solid var(--border);border-radius:24px;padding:24px;
+}
+.fleet-panel h3{
+  margin:0 0 10px;font-family:'Barlow Condensed',sans-serif;font-size:30px;text-transform:uppercase
+}
+.fleet-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.fleet-item{
+  padding:14px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid var(--border)
+}
+.fleet-item strong{display:block;margin-bottom:6px}
+.fleet-item span{color:var(--muted);font-size:13px;line-height:1.6}
+.route-map{
+  min-height:100%;
+  padding:0;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.62));
+}
+.brazil-map-wrap{
+  padding:0 16px 20px;
+}
+.map-legend-pills{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;
+}
+.map-pill{
+  padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(196,138,44,.15);border:1.5px solid rgba(196,138,44,.35);color:var(--accent);
+}
+#brazil-map path{transition:filter .2s;}
+#brazil-map .br-norte:hover,
+#brazil-map .br-nordeste:hover,
+#brazil-map .br-mg:hover,
+#brazil-map .br-sp:hover{filter:brightness(1.15);cursor:default;}
+.route-map-top{
+  padding:24px 24px 10px;
+}
+.route-map-top h3{
+  margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px;text-transform:uppercase
+}
+.route-map-top p{
+  margin:6px 0 0;color:var(--muted);line-height:1.7
+}
+.route-map-body{
+  padding:6px 24px 24px;
+}
+.route-timeline{
+  position:relative;
+  min-height:300px;
+  border-radius:26px;
+  background:linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.46));
+  border:1px solid rgba(35,49,71,.08);
+  overflow:hidden;
+}
+.route-timeline::before{
+  content:"";
+  position:absolute;
+  left:12%;
+  right:12%;
+  top:50%;
+  height:8px;
+  transform:translateY(-50%);
+  border-radius:999px;
+  background:linear-gradient(90deg, #1f4f7a 0%, #2f8b57 34%, #b08b39 68%, #d1a238 100%);
+  opacity:.95;
+}
+.route-stop{
+  position:absolute;
+  width:16px;height:16px;border-radius:50%;
+  background:#fff;
+  border:5px solid #2f8b57;
+  box-shadow:0 8px 16px rgba(0,0,0,.10);
+}
+.route-stop.yellow{border-color:#d1a238}
+.route-stop.blue{border-color:#1f4f7a}
+.route-stop.green{border-color:#5a7d3e}
+.route-label{
+  position:absolute;
+  max-width:150px;
+  color:var(--text);
+  font-size:16px;
+  line-height:1.35;
+}
+.route-label small{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:4px;
+}
+.route-label.origin{left:7%;top:72%}
+.route-label.sp{left:27%;top:32%}
+.route-label.mg{left:46%;top:20%}
+.route-label.north{left:66%;top:12%}
+.route-label.ne{left:82%;top:34%}
+.route-stop.origin{left:10%;top:58%}
+.route-stop.sp{left:29%;top:36%}
+.route-stop.mg{left:49%;top:28%}
+.route-stop.north{left:69%;top:20%}
+.route-stop.ne{left:86%;top:36%}
+@media(max-width:980px){
+  .route-label{font-size:14px;max-width:120px}
+}
+@keyframes logoFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+.client-card:nth-child(2) .client-logo img{animation-delay:1.1s}
+.client-card:nth-child(1) .client-logo img{animation-delay:.4s}
+.contact-band{
+  margin:0;
+  background:linear-gradient(135deg, rgba(255,255,255,.76), rgba(255,255,255,.52));
+  border:1px solid rgba(35,49,71,.10);
+  border-radius:28px;
+  padding:32px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.contact-band h3{
+  margin:0;font-family:'Barlow Condensed',sans-serif;font-size:34px;text-transform:uppercase
+}
+.contact-band p{margin:4px 0 0;color:var(--muted);max-width:760px}
+.contact-band > div:first-child{min-width:0}
+.contact-cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:16px;
+  width:100%;
+}
+.contact-card{
+  padding:14px 16px;
+  border-radius:18px;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(35,49,71,.10);
+  box-shadow:0 10px 24px rgba(0,0,0,.04);
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.contact-card-icon{
+  width:42px;height:42px;border-radius:14px;
+  background:rgba(31,79,122,.10);
+  border:1px solid rgba(35,49,71,.10);
+  display:grid;place-items:center;
+  color:var(--accent2);
+  flex-shrink:0;
+}
+.contact-card-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.contact-card-icon.whatsapp{
+  background:rgba(37,211,102,.12);
+  color:#1f7a3d;
+  border-color:rgba(37,211,102,.18);
+}
+.contact-card-icon.email{
+  background:rgba(31,79,122,.10);
+  color:var(--accent2);
+  border-color:rgba(31,79,122,.14);
+}
+.contact-card-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:4px;font-family:'Inter',sans-serif;font-weight:700}
+.contact-card-value{font-size:15px;color:var(--text);font-weight:600;word-break:normal;overflow-wrap:anywhere}
+.contact-card-body{min-width:0}
+.contact-actions{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  align-self:flex-start;
+}
+footer{
+  padding:30px 0 42px;color:var(--muted);font-size:13px;
+}
+footer .wrap{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+@media(max-width:980px){
+  .hero-grid,.fleet,.grid-3,.clients-grid{grid-template-columns:1fr}
+  .clients-grid{max-width:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .section-head{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:640px){
+  .nav-inner{height:auto;padding:16px 0;flex-direction:column;align-items:flex-start}
+  .nav-links{gap:14px}
+  .hero{padding-top:48px}
+  .stats{grid-template-columns:1fr}
+  .fleet-list{grid-template-columns:1fr}
+  h1{font-size:58px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <div class="brand-mark">
+        <img src="assets/montanez-truck-logo-transparent-2.png" alt="Logo Montanez"
+          onerror="this.style.display='none';this.parentElement.innerHTML='<svg viewBox=\'0 0 56 32\' width=\'56\' height=\'32\' fill=\'none\' xmlns=\'http://www.w3.org/2000/svg\'><rect x=\'2\' y=\'8\' width=\'32\' height=\'16\' rx=\'3\' fill=\'#c48a2c\'/><rect x=\'34\' y=\'12\' width=\'14\' height=\'12\' rx=\'2\' fill=\'#1f4f7a\'/><circle cx=\'10\' cy=\'26\' r=\'4\' fill=\'#172334\'/><circle cx=\'10\' cy=\'26\' r=\'2\' fill=\'#f5f1ea\'/><circle cx=\'40\' cy=\'26\' r=\'4\' fill=\'#172334\'/><circle cx=\'40\' cy=\'26\' r=\'2\' fill=\'#f5f1ea\'/><rect x=\'2\' y=\'12\' width=\'8\' height=\'6\' rx=\'1\' fill=\'rgba(255,255,255,.3)\'/></svg>'">
+      </div>
+      <div class="brand-name">Montanez</div>
+    </a>
+    <div class="nav-links">
+      <a href="#servicos">Serviços</a>
+      <a href="#rotas">Rotas e Atendimento</a>
+      <a href="#clientes">Clientes</a>
+      <a href="#sobre">Quem Somos</a>
+      <a href="#contato">Contato</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Logística rodoviária confiável</div>
+        <h1>Montanez <span>Transportes</span></h1>
+        <p>Transporte com foco em pontualidade, segurança e acompanhamento de ponta a ponta. A Montanez leva sua carga com planejamento, frota preparada e operação eficiente para atender diferentes tipos de demanda.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://wa.me/5519994661393?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento" target="_blank" rel="noopener">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L4 20.5l4.4-1.2A8.5 8.5 0 1 0 12 3.5Z"/>
+              <path d="M9.3 9.1c.2-.3.4-.4.7-.4h.5c.2 0 .4.1.5.3l.7 1.7c.1.2.1.4-.1.6l-.4.5c-.1.1-.1.3 0 .5.3.6.9 1.3 1.5 1.7.2.1.4.1.5 0l.6-.4c.2-.1.4-.2.6-.1l1.5.7c.3.1.4.3.4.5v.4c0 .2-.1.4-.3.6-.5.3-1 .5-1.7.5-2.8 0-5.8-2.9-5.8-5.8 0-.6.1-1.1.4-1.7Z"/>
+            </svg>
+            <span class="btn-label">Solicitar orçamento</span>
+          </a>
+          <a class="btn btn-outline" href="#servicos">Ver serviços</a>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="visual-top">
+          <div class="visual-chip">Operação em movimento</div>
+          <div class="visual-chip">24/7</div>
+        </div>
+        <div class="road">
+          <img src="https://images.pexels.com/photos/29148060/pexels-photo-29148060.jpeg?cs=srgb&dl=pexels-dumitru-b-742240889-29148060.jpg&fm=jpg" alt="Dois caminhões lado a lado">
+          <div class="visual-overlay">
+            <strong>Sua carga com segurança, controle e rastreamento</strong>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap stats">
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">foco em segurança</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">suporte operacional</div></div>
+      <div class="stat"><div class="stat-num">BR</div><div class="stat-label">atuação rodoviária</div></div>
+      <div class="stat"><div class="stat-num">RÁPIDA</div><div class="stat-label">resposta comercial</div></div>
+    </div>
+  </section>
+
+  <section id="servicos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Serviços</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M3 7h12v10H3z"/><path d="M15 10h4l2 2v5h-6z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          </div>
+          <h3>Capacidade</h3>
+          <p>Transporte dedicado para volumes maiores, com planejamento de rota, rastreamento via satélite e capacidade para até 30 toneladas.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v10H4z"/><path d="M2 10h2"/><path d="M20 10h2"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/></svg>
+          </div>
+          <h3>Distribuição</h3>
+          <p>Operação para entregas em múltiplos destinos, ajudando a reduzir atrasos e organizar melhor o fluxo de saída e chegada.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/></svg>
+          </div>
+          <h3>Logística sob medida</h3>
+          <p>Planejamento flexível para operações recorrentes ou sazonais, com abordagem adaptada ao perfil de cada carga.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="rotas">
+    <div class="wrap fleet">
+      <div class="fleet-panel route-map">
+        <div class="route-map-top">
+          <h3>Rota de atendimento</h3>
+          <p>A Montanez atua em Mococa/SP, São Paulo, Minas Gerais, Norte e Nordeste do Brasil.</p>
+        </div>
+        <div class="route-map-body">
+          <div id="map-brazil" style="height:480px;border-radius:18px;overflow:hidden;"></div>
+          <div class="map-legend-pills" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center;">
+            <span class="map-pill">São Paulo</span>
+            <span class="map-pill">Minas Gerais</span>
+            <span class="map-pill">Espírito Santo</span>
+            <span class="map-pill">Norte</span>
+            <span class="map-pill">Nordeste</span>
+            <span class="map-pill">Mato Grosso</span>
+            <span class="map-pill">Mato Grosso do Sul</span>
+            <span class="map-pill">Goiás</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="clientes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Nossos Clientes</h2>
+      </div>
+      <div class="clients-grid">
+        <article class="card client-card">
+          <div class="client-logo">
+            <img src="assets/Mococa.jpg" alt="Logo da Mococa">
+          </div>
+          <h3>Mococa/SP</h3>
+          <p class="client-subtitle">Parceiro estratégico em Mococa/SP</p>
+        </article>
+        <article class="card client-card">
+          <div class="client-logo">
+            <img src="assets/Jupter.jpg" alt="Logo da Jupter">
+          </div>
+          <h3>Jupter</h3>
+          <p class="client-subtitle">Parceiro de distribuição regional</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Quem Somos</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon" style="background:rgba(31,79,122,.10);border-color:rgba(31,79,122,.14);color:var(--accent2)">
+            <svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V7l7-4Z"/><path d="M9 12l2 2 4-5"/></svg>
+          </div>
+          <h3>Missão</h3>
+          <p>Entregar soluções de transporte seguras, ágeis e confiáveis, com foco no sucesso de cada operação.</p>
+        </article>
+        <article class="card">
+          <div class="icon" style="background:rgba(196,138,44,.12);border-color:rgba(196,138,44,.18);color:var(--accent)">
+            <svg viewBox="0 0 24 24"><path d="M4 18V6h16v12z"/><path d="M7 10h10M7 14h6"/></svg>
+          </div>
+          <h3>Visão</h3>
+          <p>Ser reconhecida como uma transportadora sólida, parceira e eficiente, referência em qualidade de serviço e relacionamento.</p>
+        </article>
+        <article class="card">
+          <div class="icon" style="background:rgba(103,211,141,.12);border-color:rgba(103,211,141,.18);color:var(--success)">
+            <svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4z"/><path d="M4 16l8 4 8-4"/><path d="M12 12v8"/></svg>
+          </div>
+          <h3>Valores</h3>
+          <p>Compromisso, segurança, transparência, respeito ao cliente e dedicação para manter cada entrega no padrão esperado.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section id="contato">
+    <div class="wrap">
+      <div class="contact-band">
+        <div>
+          <h3>Pronto para transportar com a Montanez?</h3>
+          <p>Entre em contato para orçamento, parceria logística ou análise de operação. Fale com a gente pelo WhatsApp, telefone ou e-mail abaixo.</p>
+          <div class="contact-cards">
+            <div class="contact-card">
+              <div class="contact-card-icon whatsapp" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L4 20.5l4.4-1.2A8.5 8.5 0 1 0 12 3.5Z"/>
+                  <path d="M9.3 9.1c.2-.3.4-.4.7-.4h.5c.2 0 .4.1.5.3l.7 1.7c.1.2.1.4-.1.6l-.4.5c-.1.1-.1.3 0 .5.3.6.9 1.3 1.5 1.7.2.1.4.1.5 0l.6-.4c.2-.1.4-.2.6-.1l1.5.7c.3.1.4.3.4.5v.4c0 .2-.1.4-.3.6-.5.3-1 .5-1.7.5-2.8 0-5.8-2.9-5.8-5.8 0-.6.1-1.1.4-1.7Z"/>
+                </svg>
+              </div>
+              <div class="contact-card-body">
+                <div class="contact-card-label">WhatsApp</div>
+                <div class="contact-card-value">+55 19 99466-1393</div>
+              </div>
+            </div>
+            <div class="contact-card">
+              <div class="contact-card-icon email" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3.5" y="5.5" width="17" height="13" rx="2"/>
+                  <path d="m4.5 7 7.5 5 7.5-5"/>
+                </svg>
+              </div>
+              <div class="contact-card-body">
+                <div class="contact-card-label">Email</div>
+                <div class="contact-card-value">trmontanez2024@gmail.com</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="https://wa.me/5519994661393?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento" target="_blank" rel="noopener">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L4 20.5l4.4-1.2A8.5 8.5 0 1 0 12 3.5Z"/>
+              <path d="M9.3 9.1c.2-.3.4-.4.7-.4h.5c.2 0 .4.1.5.3l.7 1.7c.1.2.1.4-.1.6l-.4.5c-.1.1-.1.3 0 .5.3.6.9 1.3 1.5 1.7.2.1.4.1.5 0l.6-.4c.2-.1.4-.2.6-.1l1.5.7c.3.1.4.3.4.5v.4c0 .2-.1.4-.3.6-.5.3-1 .5-1.7.5-2.8 0-5.8-2.9-5.8-5.8 0-.6.1-1.1.4-1.7Z"/>
+            </svg>
+            <span class="btn-label">WhatsApp</span>
+          </a>
+          <a class="btn btn-outline" href="https://mail.google.com/mail/?view=cm&fs=1&to=trmontanez2024@gmail.com" target="_blank" rel="noopener">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="5.5" width="17" height="13" rx="2"/>
+              <path d="m4.5 7 7.5 5 7.5-5"/>
+            </svg>
+            <span class="btn-label">Enviar e-mail</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2025 Montanez Transportes Rodoviários — Mococa/SP</span>
+      <a class="btn btn-outline" href="#top" style="font-size:12px;padding:10px 18px;white-space:nowrap;">↑ Voltar ao topo</a>
+    </div>
+  </footer>
+</main>
+<script>
+// Siglas dos estados ativos (mais confiável que nomes com acento)
+const SIGLAS_ATIVAS = [
+  // Norte
+  'AM','PA','RO','RR','AC','AP','TO',
+  // Nordeste
+  'MA','PI','CE','RN','PB','PE','AL','SE','BA',
+  // Sudeste
+  'MG','SP','ES',
+  // Centro-Oeste
+  'MT','MS','GO'
+];
+
+// Mapeamento de possíveis campos de nome para sigla
+function getSigla(props) {
+  // tenta campos comuns em diferentes GeoJSONs do Brasil
+  return props.sigla || props.UF || props.CD_GEOCUF || props.abbrev ||
+         props.postal || (props.id && props.id.length === 2 ? props.id : null);
+}
+
+function getNome(props) {
+  return props.name || props.nome || props.NM_ESTADO || props.NOME || '';
+}
+
+// Normaliza texto removendo acentos para comparação
+function norm(s) {
+  return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+
+const NOMES_ATIVOS_NORM = [
+  'amazonas','para','roraima','rondonia','acre','amapa','tocantins',
+  'maranhao','piaui','ceara','rio grande do norte','paraiba','pernambuco','alagoas','sergipe','bahia',
+  'minas gerais','sao paulo','espirito santo',
+  'mato grosso','mato grosso do sul','goias'
+];
+
+function isAtivo(props) {
+  const sigla = getSigla(props);
+  if (sigla && SIGLAS_ATIVAS.includes(sigla.toUpperCase())) return true;
+  const nome = norm(getNome(props));
+  return NOMES_ATIVOS_NORM.some(n => nome === n || nome.includes(n));
+}
+
+function estilo(feature) {
+  const ativo = isAtivo(feature.properties);
+  return {
+    fillColor:   ativo ? '#c48a2c' : '#ccc3b8',
+    fillOpacity: ativo ? 0.82 : 0.50,
+    color:       '#ffffff',
+    weight:      1.5,
+  };
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  const map = L.map('map-brazil', {
+    zoomControl: true,
+    scrollWheelZoom: false,
+    dragging: true,
+    attributionControl: false,
+  }).setView([-14, -52], 4);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd', maxZoom: 8,
+  }).addTo(map);
+
+  // Fonte 1: GeoJSON com siglas (mais confiável)
+  const URLS = [
+    'https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson',
+    'https://raw.githubusercontent.com/luizpedone/municipal-brazilian-geodata/master/data/Brasil.json',
+  ];
+
+  function carregarGeoJSON(urls, idx) {
+    if (idx >= urls.length) {
+      document.getElementById('map-brazil').innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#667488;font-size:15px;padding:20px;text-align:center;">Mapa disponível com conexão à internet.</div>';
+      return;
+    }
+    fetch(urls[idx])
+      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(data => {
+        // debug: loga as propriedades do primeiro feature no console
+        if (data.features && data.features[0]) {
+          console.log('GeoJSON props exemplo:', data.features[0].properties);
+        }
+        L.geoJSON(data, {
+          style: estilo,
+          onEachFeature: function(feature, layer) {
+            const nome = getNome(feature.properties) || getSigla(feature.properties) || '';
+            if (nome) layer.bindTooltip(nome, { sticky: true, className: 'map-tooltip' });
+            layer.on('mouseover', function() {
+              if (isAtivo(feature.properties))
+                layer.setStyle({ fillOpacity: 1, fillColor: '#d4993a' });
+            });
+            layer.on('mouseout', function() { layer.setStyle(estilo(feature)); });
+          }
+        }).addTo(map);
+      })
+      .catch(() => carregarGeoJSON(urls, idx + 1));
+  }
+
+  carregarGeoJSON(URLS, 0);
+
+  // Marcador Mococa/SP
+  const icone = L.divIcon({
+    className: '',
+    html: '<div style="background:#c48a2c;width:14px;height:14px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);"></div>',
+    iconSize: [14,14], iconAnchor: [7,7],
+  });
+  L.marker([-21.47, -47.0], { icon: icone })
+    .addTo(map)
+    .bindPopup('<strong style="font-family:Barlow Condensed,sans-serif;font-size:16px;">📍 Mococa/SP</strong><br><span style="color:#667488;font-size:13px;">Origem das operações</span>', { maxWidth: 180 });
+});
+</script>
+<style>
+.map-tooltip {
+  background: rgba(255,253,248,0.95);
+  border: 1px solid rgba(35,49,71,.12);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #172334;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+.map-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: rgba(196,138,44,.15);
+  border: 1.5px solid rgba(196,138,44,.4);
+  color: #c48a2c;
+}
+</style>
+</body>
+</html>
+
+
+
+
+
+
